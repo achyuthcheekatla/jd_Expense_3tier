@@ -4,7 +4,7 @@
 
 **Project:** AWS Three-Tier Expense Application  
 **Affected Component:** Frontend EC2 / Route 53 DNS  
-**Domain:** `expensefrnted.achsam.online`  
+**Domain:** `expensefrnted.expense.online`  
 **Status:** Resolved
 
 ---
@@ -17,11 +17,11 @@ The frontend EC2 instance had the following IP configuration:
 
 | Parameter | Value |
 |---|---|
-| Public IP | `3.90.86.177` |
-| Private IP | `172.31.30.88` |
-| DNS Name | `expensefrnted.achsam.online` |
+| Public IP | `3.90.86.000` |
+| Private IP | `000.31.30.00` |
+| DNS Name | `expensefrnted.expense.online` |
 
-The Route 53 DNS A record was configured with the EC2 private IP address (`172.31.30.88`) instead of its public IP address.
+The Route 53 DNS A record was configured with the EC2 private IP address (`000.31.30.00`) instead of its public IP address.
 
 As a result, DNS resolution returned a private IP address, which is not directly reachable from the public internet.
 
@@ -38,7 +38,7 @@ As a result, DNS resolution returned a private IP address, which is not directly
 
 Command:
 ```bash
-curl http://3.90.86.177/
+curl http://3.90.86.000/
 ```
 
 Result: Successful. The frontend HTML response was received.
@@ -47,7 +47,7 @@ Result: Successful. The frontend HTML response was received.
 
 Command:
 ```bash
-curl http://expensefrnted.achsam.online/
+curl http://expensefrnted.expense.online/
 ```
 
 Result: The HTML response was received from the testing environment.
@@ -56,29 +56,29 @@ Result: The HTML response was received from the testing environment.
 
 Command:
 ```bash
-nslookup expensefrnted.achsam.online
+nslookup expensefrnted.expense.online
 ```
 
 Result:
 ```text
-Server: 172.31.0.2
-Address: 172.31.0.2#53
+Server: 000.31.0.2
+Address: 000.31.0.2#53
 
-Name: expensefrnted.achsam.online
-Address: 172.31.30.88
+Name: expensefrnted.expense.online
+Address: 000.31.30.00
 ```
 
 **Test 4: DNS lookup using Google DNS**
 
 Command:
 ```bash
-nslookup expensefrnted.achsam.online 8.8.8.8
+nslookup expensefrnted.expense.online 8.8.8.8
 ```
 
 Result:
 ```text
-Name: expensefrnted.achsam.online
-Address: 172.31.30.88
+Name: expensefrnted.expense.online
+Address: 000.31.30.00
 ```
 
 Both DNS resolvers returned the same private IP address, confirming that the DNS record itself was configured with the private IP.
@@ -87,10 +87,10 @@ Both DNS resolvers returned the same private IP address, confirming that the DNS
 
 The root cause was an incorrect A record configuration in AWS Route 53.
 
-The domain `expensefrnted.achsam.online` was pointing to:
+The domain `expensefrnted.expense.online` was pointing to:
 
 ```text
-172.31.30.88
+000.31.30.00
 ```
 
 This is an RFC 1918 private IPv4 address.
@@ -109,11 +109,11 @@ Updated configuration:
 
 | Setting | Correct Value |
 |---|---|
-| Hosted Zone | `achsam.online` |
+| Hosted Zone | `expense.online` |
 | Record Name | `expensefrnted` |
 | Record Type | A |
 | Routing Policy | Simple |
-| Record Value | `3.90.86.177` |
+| Record Value | `3.90.86.000` |
 
 The DNS record was updated to point to the frontend EC2 public IP address.
 
@@ -122,20 +122,20 @@ The DNS record was updated to point to the frontend EC2 public IP address.
 DNS resolution was verified again using:
 
 ```bash
-nslookup expensefrnted.achsam.online 8.8.8.8
+nslookup expensefrnted.expense.online 8.8.8.8
 ```
 
 Expected result:
 
 ```text
-Name: expensefrnted.achsam.online
-Address: 3.90.86.177
+Name: expensefrnted.expense.online
+Address: 3.90.86.000
 ```
 
 Application access was also tested using:
 
 ```bash
-curl -I http://expensefrnted.achsam.online/
+curl -I http://expensefrnted.expense.online/
 ```
 
 The application was subsequently accessible through the domain name in the browser.
@@ -162,11 +162,11 @@ The application was subsequently accessible through the domain name in the brows
 
 The issue was caused by an incorrect Route 53 A record configuration.
 
-The DNS record was initially pointing to the frontend EC2 private IP address (`172.31.30.88`). Updating the record to the EC2 public IP address (`3.90.86.177`) resolved the issue.
+The DNS record was initially pointing to the frontend EC2 private IP address (`000.31.30.00`). Updating the record to the EC2 public IP address (`3.90.86.000`) resolved the issue.
 
 The Expense application is now accessible through:
 
-`http://expensefrnted.achsam.online/`
+`http://expensefrnted.expense.online/`
 
 **RCA Status: Closed**
 
@@ -205,11 +205,11 @@ Although the backend service was running, it could not successfully establish a 
 
 | Component | Configuration |
 |---|---|
-| Backend EC2 Private IP | `172.31.24.158` |
+| Backend EC2 Private IP | `000.31.24.158` |
 | Backend EC2 Public IP | `54.145.18.165` |
 | Backend Application | Node.js / Express |
 | Backend Port | `8080` |
-| Database EC2 Private IP | `172.31.28.0` |
+| Database EC2 Private IP | `000.31.28.0` |
 | Database Service | MySQL 8.0 |
 | Database Port | `3306` |
 | Node.js MySQL Driver | `mysql2@3.26.1` |
@@ -252,14 +252,14 @@ This indicated that the application was unable to establish a database connectio
 Command:
 
 ```bash
-nslookup expensedb.achsam.online
+nslookup expensedb.expense.online
 ```
 
 Result:
 
 ```text
-Name: expensedb.achsam.online
-Address: 172.31.28.0
+Name: expensedb.expense.online
+Address: 000.31.28.0
 ```
 
 DNS resolution was successful.
@@ -287,13 +287,13 @@ Result: MySQL was listening on port 3306.
 From the backend EC2 instance:
 
 ```bash
-nc -vz -w 5 172.31.28.0 3306
+nc -vz -w 5 000.31.28.0 3306
 ```
 
 Result:
 
 ```text
-Ncat: Connected to 172.31.28.0:3306.
+Ncat: Connected to 000.31.28.0:3306.
 ```
 
 This confirmed that TCP connectivity between the backend and database EC2 instances was working.
@@ -503,16 +503,16 @@ The AWS Expense application's backend and MySQL database are now communicating s
 
 **RCA Status: Closed – Resolved and Verified.**
 
-mysql -h expensedb.achsam.online -u root -pExpenseApp@1 < /app/schema/backend.sql
+mysql -h expensedb.expense.online -u root -pExpenseApp@1 < /app/schema/backend.sql
 
 
 Error:
 
-[ root@ip-172-31-24-158 /app ]# mysql -h 172.31.28.0 -u root -pExpenseApp@1 < /app/schema/backend.sql
+[ root@ip-000-31-24-158 /app ]# mysql -h 000.31.28.0 -u root -pExpenseApp@1 < /app/schema/backend.sql
 mysql: [Warning] Using a password on the command line interface can be insecure.
 
-54.145.18.165 | 172.31.24.158 | t3.micro | null
-[ root@ip-172-31-24-158 /app ]# curl http://localhost:8080/health
+54.145.18.165 | 000.31.24.158 | t3.micro | null
+[ root@ip-000-31-24-158 /app ]# curl http://localhost:8080/health
 {"status":"degraded","db":"down","error":"Server requested authentication using caching_sha2_password, which needs the server's RSA public key. Retrieving that key over a connection without TLS lets anyone on the network path substitute their own key and recover the password, so it is disabled by default. Connect over TLS (`ssl` option), provide the trusted key with the `serverPublicKey` option, or set `allowPublicKeyRetrieval` to `true` to accept this risk."}
 
 
